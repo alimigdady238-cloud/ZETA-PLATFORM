@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zeta Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <div class="math-bg" aria-hidden="true">
+    <span style="top: 8%; right: 6%;">∫</span>
+    <span style="top: 18%; left: 10%;">∑</span>
+    <span style="top: 44%; right: 3%;">ℝ</span>
+    <span style="top: 62%; left: 7%;">∇</span>
+    <span style="top: 78%; right: 14%;">ζ</span>
+    <span style="bottom: 8%; left: 22%;">∞</span>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand-wrap">
+        <span class="brand-symbol">ζ</span>
+        <div>
+          <div id="platform-brand-name" class="brand">Zeta Platform</div>
+          <div class="brand-sub">محاضرات، كويزات، ومتابعة تقدم</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="student-session-badge" class="badge">غير مسجل دخول</span>
+        <button id="toggle-instructor-btn" class="btn-outline hidden" type="button">لوحة المدرس</button>
+        <button id="logout-btn" class="btn-outline hidden" type="button">تسجيل خروج</button>
+      </div>
+    </header>
+
+    <section id="auth-view" class="auth-card">
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" type="button">تسجيل دخول</button>
+        <button id="tab-register" class="auth-tab" type="button">إنشاء حساب جديد</button>
+      </div>
+
+      <h1 id="auth-title" style="margin: 0 0 6px; font-size: 1.35rem;">دخول إلى المنصة</h1>
+      <p id="auth-subtitle" style="margin: 0 0 16px; color: var(--muted); font-size: 0.94rem;">
+        سجّل دخولك لمتابعة دروسك، حفظ نتائج الكويزات، وعرض نسبة إنجازك.
+      </p>
+
+      <form id="auth-form" class="auth-form">
+        <label class="field-label" for="auth-name">الاسم</label>
+        <input
+          id="auth-name"
+          type="text"
+          placeholder="مثال: علي"
+          required
+          class="input-control"
+        />
+
+        <label class="field-label" for="auth-password">كلمة المرور</label>
+        <input
+          id="auth-password"
+          type="password"
+          placeholder="4 أحرف على الأقل"
+          required
+          class="input-control"
+        />
+
+        <div id="register-role-box" class="hidden" style="flex-direction: column; gap: 8px; margin-top: 4px;">
+          <label class="field-label" for="auth-role">نوع الحساب</label>
+          <select id="auth-role" class="input-control">
+            <option value="student">طالب</option>
+            <option value="instructor">مدرس / معلم</option>
+          </select>
+
+          <div id="instructor-code-box" class="hidden" style="flex-direction: column; gap: 6px;">
+            <label class="field-label" for="auth-instructor-code">رمز تفعيل المدرس</label>
+            <input
+              id="auth-instructor-code"
+              type="password"
+              placeholder="مثال: ZETA-PROF-2026"
+              class="input-control"
+            />
+          </div>
+        </div>
+
+        <button id="auth-submit" class="btn" type="submit" style="width: 100%; margin-top: 8px;">
+          دخول إلى المنصة
+        </button>
+      </form>
+
+      <div class="oauth-divider"><span>أو</span></div>
+      <div id="google-signin-btn" class="google-btn-wrap"></div>
+      <p id="auth-error" class="auth-error"></p>
+    </section>
+
+    <main id="platform-view" class="hidden">
+      <section id="instructor-panel" class="card hidden" style="margin-bottom: 24px; border-color: rgba(245, 158, 11, 0.45);">
+        <h2 style="color: var(--gold); margin-top: 0;">لوحة المدرس — إدارة المساقات والدروس</h2>
+
+        <div class="grid" style="margin-bottom: 12px;">
+          <form id="create-course-form" class="auth-form">
+            <h3 style="margin: 0 0 6px; font-size: 1rem;">إضافة مساق جديد</h3>
+            <input id="new-course-id" type="text" placeholder="معرف المساق (مثال: topology)" required class="input-control" />
+            <input id="new-course-title" type="text" placeholder="عنوان المساق (مثال: Topology)" required class="input-control" />
+            <input id="new-course-desc" type="text" placeholder="وصف مختصر للمساق" class="input-control" />
+            <button class="btn" type="submit">حفظ المساق</button>
+          </form>
+
+          <form id="add-lesson-form" class="auth-form">
+            <h3 style="margin: 0 0 6px; font-size: 1rem;">إضافة درس + كويز لمساق</h3>
+            <select id="lesson-course-select" class="input-control" required></select>
+            <input id="lesson-unit-title" type="text" placeholder="الوحدة (مثال: الوحدة 1)" required class="input-control" />
+            <input id="lesson-id-input" type="text" placeholder="معرف الدرس (مثال: top-u1-l1)" required class="input-control" />
+            <input id="lesson-title-input" type="text" placeholder="عنوان الدرس (مثال: 1.1 المجموعات المفتوحة)" required class="input-control" />
+            <input id="lesson-video-input" type="text" placeholder="رابط يوتيوب أو MP4 من /videos/" required class="input-control" />
+            <input id="lesson-quiz-q" type="text" placeholder="سؤال الكويز" required class="input-control" />
+            <input id="lesson-quiz-opts" type="text" placeholder="الخيارات مفصولة بفاصلة (أ، ب، ج)" required class="input-control" />
+            <input id="lesson-quiz-ans" type="text" placeholder="الإجابة الصحيحة (تطابق أحد الخيارات)" required class="input-control" />
+            <button class="btn" type="submit">إضافة الدرس</button>
+          </form>
+        </div>
+
+        <p id="instructor-msg" style="margin: 0; color: var(--accent-2); font-size: 0.92rem;"></p>
+      </section>
+
+      <section id="courses-grid" class="grid"></section>
+
+      <section class="video-box">
+        <h2 id="lesson-title">اختر مساقاً لعرض الوحدات والدروس</h2>
+        <p style="color: var(--muted); font-size: 0.92rem;">
+          اضغط "ابدأ المساق" في أي بطاقة لعرض دروسه بالأسفل.
+        </p>
+
+        <div id="lessons-container" style="margin: 16px 0;"></div>
+
+        <div class="video-frame">
+          <video
+            id="lesson-video"
+            class="hidden"
+            controls
+            preload="metadata"
+            controlsList="nodownload"
+          ></video>
+          <iframe
+            id="lesson-frame"
+            src=""
+            title="معاينة الدرس"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top: 24px;">
+        <h2>كويز سريع وحفظ التقدم</h2>
+        <p id="quiz-question" style="color: var(--muted); font-size: 0.92rem;">
+          اختر درساً لعرض الكويز الخاص به.
+        </p>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center;">
+          <button id="filter-progress-btn" class="btn" type="button">تحديث تقدمي</button>
+          <button id="reset-progress-btn" class="btn-outline" type="button">
+            عرض سجل الجميع
+          </button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progress-label">نسبة الإنجاز في المساق: 0% (0 / 0 دروس)</span>
+            <span id="active-filter-badge" style="color: var(--accent);">عرض: جميع الطلاب</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-bar-fill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div id="quiz-options" style="margin-bottom: 12px;"></div>
+        <button id="submit-quiz" class="btn" type="button">إرسال وحفظ النتيجة</button>
+        <p id="quiz-result" style="margin-top: 12px; color: var(--accent-2);"></p>
+        <div
+          id="progress-history"
+          style="margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; font-size: 0.9rem; color: var(--muted);"
+        ></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>XS
+
