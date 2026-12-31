@@ -118,4 +118,4 @@ function setLessonVideo(url) {
     videoEl.pause();
     videoEl.removeAttribute("src");
     videoEl.classList.add("hidden");
-    frameEl. } 
+    frameEl.src = normalizeEmbedUrl(resolvedUrl); } 
