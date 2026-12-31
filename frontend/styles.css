@@ -470,5 +470,9 @@ header {
 .google-btn-wrap {
   display: flex;
   justify-content: center;
+  align-items: center;
+  width: 100%;
   min-height: 44px;
+  direction: ltr;
+  overflow: visible;
 }

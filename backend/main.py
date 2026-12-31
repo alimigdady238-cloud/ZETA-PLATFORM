@@ -16,6 +16,7 @@ from pydantic import BaseModel
 app = FastAPI(title="Zeta Platform API")
 
 ALLOWED_ORIGINS = [
+    "https://zeta-platform.alimigdady238.workers.dev",
     "https://zeta-platform.pages.dev",
     "http://127.0.0.1:5500",
     "http://localhost:5500",
@@ -26,7 +27,7 @@ ALLOWED_ORIGINS = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_origin_regex=r"^https://([a-z0-9-]+\.)?zeta-platform\.pages\.dev$",
+    allow_origin_regex=r"^https://([a-z0-9-]+\.)?zeta-platform\.pages\.dev$\vert{}^https://([a-z0-9-]+\.)?alimigdady238\.workers\.dev$",
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -616,4 +617,4 @@ def list_progress(student_name: Optional[str] = Query(default=None)):
             "total": r["total"],
         }
         for r in rows
-    ]
+    ] 

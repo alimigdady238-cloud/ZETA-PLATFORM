@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <script src="https://accounts.google.com/gsi/client" async></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zeta Platform — محاضرات وكويزات رياضيات جامعية</title>
   <meta name="description" content="منصة Zeta Platform التعليمية: محاضرات رياضيات جامعية، تفاضل وتكامل، جبر خطي، تحليل حقيقي، وكويزات تفاعلية مع متابعة التقدم." />
-  <link rel="canonical" href="https://zeta-platform.pages.dev/" />
+  <link rel="canonical" href="https://zeta-platform.alimigdady238.workers.dev/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -17,7 +16,7 @@
     };
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="window.__gsiLoaded = true;"></script>
 </head>
 <body>
   <div class="math-bg" aria-hidden="true">
@@ -99,7 +98,13 @@
       </form>
 
       <div class="oauth-divider"><span>أو</span></div>
-      <div id="google-signin-btn" class="google-btn-wrap"></div>
+      <div
+        id="google-signin-btn"
+        class="google-btn-wrap"
+        data-client_id="144916429331-0k59shvingb3fbjanm31ielha80g5dpq.apps.googleusercontent.com"
+        data-context="signin"
+        data-ux_mode="popup"
+      ></div>
       <p id="auth-error" class="auth-error"></p>
     </section>
 
