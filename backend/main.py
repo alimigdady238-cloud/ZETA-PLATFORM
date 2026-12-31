@@ -4,8 +4,9 @@ import os
 from pathlib import Path
 import sqlite3
 from typing import Optional
+import uuid
 
-from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from google.auth.transport import requests as google_requests
@@ -35,8 +36,14 @@ BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "platform.db"
 VIDEOS_DIR = BASE_DIR / "videos"
 VIDEOS_DIR.mkdir(parents=True, exist_ok=True)
+IMAGES_DIR = BASE_DIR / "images"
+IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
 app.mount("/videos", StaticFiles(directory=str(VIDEOS_DIR)), name="videos")
+app.mount("/images", StaticFiles(directory=str(IMAGES_DIR)), name="images")
+
+ALLOWED_VIDEO_EXT = {".mp4", ".webm", ".mov"}
+ALLOWED_IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
 
 INSTRUCTOR_CODE = os.getenv("ZETA_INSTRUCTOR_CODE", "ZETA-PROF-2026")
 
@@ -70,6 +77,17 @@ def verify_password(password: str, stored_hash: str) -> bool:
     except ValueError:
         return False
     return hmac.compare_digest(computed, expected_digest)
+
+
+def save_upload_file(file: UploadFile, target_dir: Path, allowed_ext: set[str]) -> str:
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in allowed_ext:
+        raise HTTPException(status_code=400, detail="صيغة الملف غير مدعومة.")
+    filename = f"{uuid.uuid4().hex}{ext}"
+    dest = target_dir / filename
+    with dest.open("wb") as buffer:
+        buffer.write(file.file.read())
+    return filename
 
 
 def init_db() -> None:
@@ -108,6 +126,19 @@ def init_db() -> None:
     ]
     if "lesson_id" not in progress_cols:
         cur.execute("ALTER TABLE progress ADD COLUMN lesson_id TEXT")
+
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS instructors (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            title TEXT NOT NULL,
+            bio TEXT DEFAULT '',
+            avatar_url TEXT DEFAULT '',
+            courses_json TEXT DEFAULT ''
+        )
+        """
+    )
     conn.commit()
     conn.close()
 
@@ -271,6 +302,14 @@ class LessonCreateIn(BaseModel):
     answer: str
 
 
+class InstructorCreateIn(BaseModel):
+    name: str
+    title: str
+    bio: str = ""
+    avatar_url: str = ""
+    course_ids: list[str] = []
+
+
 class ProgressIn(BaseModel):
     student_name: str
     course_id: str
@@ -409,6 +448,66 @@ def auth_google(data: GoogleAuthIn):
     conn.close()
 
     return {"status": "authenticated", "student_name": email, "role": role}
+
+
+@app.post("/api/upload-video")
+def upload_video(
+    file: UploadFile = File(...),
+    x_actor_name: Optional[str] = Header(default=None),
+):
+    require_instructor(x_actor_name)
+    filename = save_upload_file(file, VIDEOS_DIR, ALLOWED_VIDEO_EXT)
+    return {"url": f"/videos/{filename}"}
+
+
+@app.post("/api/upload-avatar")
+def upload_avatar(
+    file: UploadFile = File(...),
+    x_actor_name: Optional[str] = Header(default=None),
+):
+    require_instructor(x_actor_name)
+    filename = save_upload_file(file, IMAGES_DIR, ALLOWED_IMAGE_EXT)
+    return {"url": f"/images/{filename}"}
+
+
+@app.get("/api/instructors")
+def list_instructors():
+    conn = get_db_connection()
+    rows = conn.execute(
+        "SELECT id, name, title, bio, avatar_url, courses_json FROM instructors ORDER BY id DESC"
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+@app.post("/api/instructors")
+def create_instructor(
+    data: InstructorCreateIn,
+    x_actor_name: Optional[str] = Header(default=None),
+):
+    require_instructor(x_actor_name)
+    if not data.name.strip() or not data.title.strip():
+        raise HTTPException(status_code=400, detail="اسم المدرس وصفته مطلوبان.")
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        INSERT INTO instructors (name, title, bio, avatar_url, courses_json)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (
+            data.name.strip(),
+            data.title.strip(),
+            data.bio.strip(),
+            data.avatar_url.strip(),
+            ",".join(data.course_ids),
+        ),
+    )
+    conn.commit()
+    new_id = cur.lastrowid
+    conn.close()
+    return {"status": "created", "id": new_id}
 
 
 @app.get("/api/courses")

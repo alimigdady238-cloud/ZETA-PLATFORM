@@ -3,3 +3,4 @@ uvicorn[standard]
 pydantic
 google-auth
 requests
+python-multipart 
