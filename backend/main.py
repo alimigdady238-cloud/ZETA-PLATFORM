@@ -15,6 +15,7 @@ from pydantic import BaseModel
 app = FastAPI(title="Zeta Platform API")
 
 ALLOWED_ORIGINS = [
+    "https://zeta-platform.pages.dev",
     "http://127.0.0.1:5500",
     "http://localhost:5500",
     "http://127.0.0.1:8000",
@@ -24,6 +25,7 @@ ALLOWED_ORIGINS = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=r"^https://([a-z0-9-]+\.)?zeta-platform\.pages\.dev$",
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -217,7 +219,7 @@ courses = [
                     {
                         "id": "ra-u1-l1",
                         "title": "1.1 تقارب المتتاليات الحقيقية",
-                        "videoUrl": "http://127.0.0.1:8000/videos/ra-u1-l1.mp4",
+                        "videoUrl": "/videos/ra-u1-l1.mp4",
                         "quiz": {
                             "question": r"إذا كانت $(x_n)$ متتالية متقاربة في $\mathbb{R}$، فهل هي بالضرورة محدودة؟",
                             "options": ["نعم دائماً", "لا دائماً", "فقط إذا كانت رتيبة"],
@@ -227,7 +229,7 @@ courses = [
                     {
                         "id": "ra-u1-l2",
                         "title": "1.2 معيار كوشي والاكتمال",
-                        "videoUrl": "http://127.0.0.1:8000/videos/ra-u1-l2.mp4",
+                        "videoUrl": "/videos/ra-u1-l2.mp4",
                         "quiz": {
                             "question": r"في $\mathbb{R}$، كل متتالية كوشي هي:",
                             "options": ["متقاربة", "متباعدة", "متناوبة"],
